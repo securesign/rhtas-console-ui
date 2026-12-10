@@ -207,6 +207,47 @@ describe("SystemHealth", () => {
     expect(screen.getByText("Fulcio down.")).toBeInTheDocument();
   });
 
+  test("does not re-announce a dismissed outage after a failed refresh", async () => {
+    const user = userEvent.setup();
+    const failed = withServiceStatus("fulcio", "unhealthy");
+    setQueryState({}, failed);
+    const { rerender } = render(<SystemHealth />);
+
+    expect(screen.getByText("TAS component Fulcio is down")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Close danger alert/i }));
+
+    setQueryState({ fetchError: new Error("network") }, failed);
+    rerender(<SystemHealth />);
+    expect(screen.getByText("Unable to refresh system health")).toBeInTheDocument();
+    expect(screen.queryByText("TAS component Fulcio is down")).not.toBeInTheDocument();
+
+    setQueryState({}, failed);
+    rerender(<SystemHealth />);
+    expect(screen.queryByText("TAS component Fulcio is down")).not.toBeInTheDocument();
+  });
+
+  test.each(["healthy", "unhealthy"] as const)(
+    "keeps expired TUF metadata in trust assets without issuing a separate notification when TUF is %s",
+    (status) => {
+      setTrustQueryState(
+        {},
+        {
+          metadataInfo: {
+            data: { root: [{ version: "2", status: "expired", expires: "2026-12-09T09:00:00Z" }] },
+          },
+        },
+      );
+      setQueryState({}, withServiceStatus("tuf", status));
+
+      render(<SystemHealth />);
+
+      if (status === "unhealthy") expect(screen.getByText("TAS component TUF is down")).toBeInTheDocument();
+      else expect(screen.queryByText("TAS component TUF is down")).not.toBeInTheDocument();
+      expect(screen.getByText("TUF root metadata")).toBeInTheDocument();
+      expect(screen.queryByText("TUF root metadata expired")).not.toBeInTheDocument();
+    },
+  );
+
   test("uses service entries by name rather than deprecated fields or array order", () => {
     setQueryState(
       {},

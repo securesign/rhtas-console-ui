@@ -24,6 +24,7 @@ import { useEffect, useState } from "react";
 import { ExpiringTrustAssets } from "./components/ExpiringTrustAssets";
 import { ServiceDetailDrawer, type ServiceDetailInfo } from "./components/ServiceDetailDrawer";
 import { SystemHealthMetrics } from "./components/SystemHealthMetrics";
+import { SystemHealthNotifications } from "./components/SystemHealthNotifications";
 import { ServiceStatusCard } from "./components/ServiceStatusCard";
 import { StatusDot } from "./components/StatusDot";
 import { SystemHealthBanner } from "./components/SystemHealthBanner";
@@ -122,6 +123,13 @@ export const SystemHealth: React.FC = () => {
     >
       <>
         <DocumentMetadata title="System Health" />
+        {data && (
+          <SystemHealthNotifications
+            services={data.services ?? []}
+            overallStatus={overallStatus}
+            securesignStatusReason={securesignStatusReason}
+          />
+        )}
         <PageSection>
           <Flex justifyContent={{ default: "justifyContentSpaceBetween" }} alignItems={{ default: "alignItemsCenter" }}>
             <FlexItem>
