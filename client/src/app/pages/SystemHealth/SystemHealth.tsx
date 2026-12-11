@@ -204,16 +204,14 @@ export const SystemHealth: React.FC = () => {
                     </Alert>
                   </StackItem>
                 )}
-                {overallStatus !== "Healthy" && (
-                  <StackItem>
-                    <SystemHealthBanner
-                      overallStatus={overallStatus}
-                      services={monitoredServices}
-                      securesignStatus={securesignStatus}
-                      securesignStatusReason={securesignStatusReason}
-                    />
-                  </StackItem>
-                )}
+                <StackItem>
+                  <SystemHealthBanner
+                    overallStatus={overallStatus}
+                    services={monitoredServices}
+                    securesignStatus={securesignStatus}
+                    securesignStatusReason={securesignStatusReason}
+                  />
+                </StackItem>
                 <StackItem>
                   <Grid hasGutter>
                     {visibleServices.map((service) => (

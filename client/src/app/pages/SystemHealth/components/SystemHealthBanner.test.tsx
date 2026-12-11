@@ -17,9 +17,8 @@ describe("SystemHealthBanner", () => {
       />,
     );
 
-    expect(screen.getByText("Degraded — some signing services need attention")).toBeInTheDocument();
-    expect(screen.getByText("Affected services: Fulcio.")).toBeInTheDocument();
-    expect(screen.getByText("Status unavailable: Rekor.")).toBeInTheDocument();
+    expect(screen.getByText("Overall health: Degraded")).toBeInTheDocument();
+    expect(screen.getByText("Fulcio down; Rekor status unavailable.")).toBeInTheDocument();
   });
 
   test("does not describe an unknown service as affected", () => {
@@ -34,8 +33,8 @@ describe("SystemHealthBanner", () => {
       />,
     );
 
-    expect(screen.queryByText(/Affected services:/)).not.toBeInTheDocument();
-    expect(screen.getByText("Status unavailable: Rekor.")).toBeInTheDocument();
+    expect(screen.queryByText(/down\./)).not.toBeInTheDocument();
+    expect(screen.getByText("Rekor status unavailable.")).toBeInTheDocument();
   });
 
   test("renders the down state", () => {
@@ -50,7 +49,21 @@ describe("SystemHealthBanner", () => {
       />,
     );
 
-    expect(screen.getByText("Down — signing pipeline unavailable")).toBeInTheDocument();
+    expect(screen.getByText("Overall health: Down")).toBeInTheDocument();
+    expect(screen.getByText("TAS, Fulcio down.")).toBeInTheDocument();
+  });
+
+  test("keeps the overall summary visible when every component is healthy", () => {
+    render(
+      <SystemHealthBanner
+        overallStatus="Healthy"
+        securesignStatus="healthy"
+        services={[{ name: "Fulcio", status: "healthy" }]}
+      />,
+    );
+
+    expect(screen.getByText("Overall health: Healthy").closest(".pf-v6-c-alert")).toHaveClass("pf-m-success");
+    expect(screen.getByText("All monitored services are healthy.")).toBeInTheDocument();
   });
 
   test("shows the operator reason when components appear healthy", () => {
@@ -115,7 +128,7 @@ describe("SystemHealthBanner", () => {
       />,
     );
 
-    expect(screen.getByText("Status unavailable: Fulcio, Rekor.")).toBeInTheDocument();
+    expect(screen.getByText("Fulcio, Rekor status unavailable.")).toBeInTheDocument();
     expect(
       screen.getByText("Operator readiness status is unavailable: Permission denied reading the Securesign resource"),
     ).toBeInTheDocument();
@@ -135,8 +148,7 @@ describe("SystemHealthBanner", () => {
       />,
     );
 
-    expect(screen.getByText("Affected services: Fulcio.")).toBeInTheDocument();
-    expect(screen.getByText("Status unavailable: Rekor.")).toBeInTheDocument();
+    expect(screen.getByText("Fulcio down; Rekor status unavailable.")).toBeInTheDocument();
     expect(
       screen.getByText("The operator reports the deployment as not ready: Ready=False (reason: Creating)"),
     ).toBeInTheDocument();
@@ -168,7 +180,7 @@ describe("SystemHealthBanner", () => {
     );
 
     expect(screen.queryByText(/Unexpected reason/)).not.toBeInTheDocument();
-    expect(screen.getByText("Affected services: Fulcio.")).toBeInTheDocument();
+    expect(screen.getByText("Fulcio down.")).toBeInTheDocument();
   });
 
   test("uses the fallback when the reason is blank", () => {

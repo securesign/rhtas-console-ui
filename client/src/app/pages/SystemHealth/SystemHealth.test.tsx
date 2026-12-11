@@ -98,6 +98,8 @@ describe("SystemHealth", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("Dashboard online")).toBeInTheDocument();
+    expect(screen.getByText("Overall health: Healthy")).toBeInTheDocument();
+    expect(screen.getByText("All monitored services are healthy.")).toBeInTheDocument();
     expect(screen.getByText(/^Last checked /)).toBeInTheDocument();
     expect(screen.queryByLabelText("Cosign status")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Securesign status")).not.toBeInTheDocument();
@@ -201,8 +203,8 @@ describe("SystemHealth", () => {
     render(<SystemHealth />);
 
     expect(within(screen.getByLabelText(/^Fulcio status: /)).getByText("Down")).toBeInTheDocument();
-    expect(screen.getByText("Degraded — some signing services need attention")).toBeInTheDocument();
-    expect(screen.getByText("Affected services: Fulcio.")).toBeInTheDocument();
+    expect(screen.getByText("Overall health: Degraded")).toBeInTheDocument();
+    expect(screen.getByText("Fulcio down.")).toBeInTheDocument();
   });
 
   test("uses service entries by name rather than deprecated fields or array order", () => {
@@ -220,7 +222,7 @@ describe("SystemHealth", () => {
 
     expect(screen.getByLabelText(/^Fulcio status: /)).toHaveTextContent("Healthy");
     expect(screen.getByLabelText(/^Rekor status: /)).toHaveTextContent("Healthy");
-    expect(screen.queryByText("Degraded — some signing services need attention")).not.toBeInTheDocument();
+    expect(screen.getByText("Overall health: Healthy")).toBeInTheDocument();
   });
 
   test("shows unknown and degrades when a service entry is missing", () => {
@@ -232,8 +234,8 @@ describe("SystemHealth", () => {
     render(<SystemHealth />);
 
     expect(screen.getByLabelText(/^Fulcio status: /)).toHaveTextContent("Unknown");
-    expect(screen.getByText("Degraded — some signing services need attention")).toBeInTheDocument();
-    expect(screen.getByText("Status unavailable: Fulcio.")).toBeInTheDocument();
+    expect(screen.getByText("Overall health: Degraded")).toBeInTheDocument();
+    expect(screen.getByText("Fulcio status unavailable.")).toBeInTheDocument();
   });
 
   test("shows unavailable when no service entries are returned", () => {
@@ -242,7 +244,7 @@ describe("SystemHealth", () => {
     render(<SystemHealth />);
 
     expect(screen.getByLabelText(/^Fulcio status: /)).toHaveTextContent("Unknown");
-    expect(screen.getByText("Status unavailable — unable to determine signing pipeline health")).toBeInTheDocument();
+    expect(screen.getByText("Overall health: Unavailable")).toBeInTheDocument();
   });
 
   test.each([undefined, null])("handles an absent or null services array without using legacy fields", (services) => {
@@ -252,7 +254,7 @@ describe("SystemHealth", () => {
     render(<SystemHealth />);
 
     expect(screen.getByLabelText(/^Fulcio status: /)).toHaveTextContent("Unknown");
-    expect(screen.getByText("Status unavailable — unable to determine signing pipeline health")).toBeInTheDocument();
+    expect(screen.getByText("Overall health: Unavailable")).toBeInTheDocument();
   });
 
   test.each(["ctlog", "trillian", "tsa"] as const)("derives the overall health from a failed hidden %s", (name) => {
@@ -260,7 +262,7 @@ describe("SystemHealth", () => {
 
     render(<SystemHealth />);
 
-    expect(screen.getByText("Degraded — some signing services need attention")).toBeInTheDocument();
+    expect(screen.getByText("Overall health: Degraded")).toBeInTheDocument();
   });
 
   test("uses operator readiness as a supporting signal without presenting it as Cosign health", () => {
@@ -277,7 +279,7 @@ describe("SystemHealth", () => {
 
     expect(screen.queryByLabelText("Cosign status")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Securesign status")).not.toBeInTheDocument();
-    expect(screen.getByText("Degraded — some signing services need attention")).toBeInTheDocument();
+    expect(screen.getByText("Overall health: Degraded")).toBeInTheDocument();
     expect(
       screen.getByText("The operator reports the deployment as not ready: Ready=False (reason: Creating)"),
     ).toBeInTheDocument();
@@ -295,8 +297,8 @@ describe("SystemHealth", () => {
 
     render(<SystemHealth />);
 
-    expect(screen.getByText("Down — signing pipeline unavailable")).toBeInTheDocument();
-    expect(screen.getByText("Affected services: Fulcio, Rekor, TUF, CT log, Trillian, TSA.")).toBeInTheDocument();
+    expect(screen.getByText("Overall health: Down")).toBeInTheDocument();
+    expect(screen.getByText("Fulcio, Rekor, TUF, CT log, Trillian, TSA down.")).toBeInTheDocument();
   });
 
   test("degrades when component health is known but operator readiness is unavailable", () => {
@@ -304,7 +306,7 @@ describe("SystemHealth", () => {
 
     render(<SystemHealth />);
 
-    expect(screen.getByText("Degraded — some signing services need attention")).toBeInTheDocument();
+    expect(screen.getByText("Overall health: Degraded")).toBeInTheDocument();
     expect(screen.getByText("Operator readiness status is unavailable.")).toBeInTheDocument();
   });
 
@@ -320,7 +322,7 @@ describe("SystemHealth", () => {
 
     render(<SystemHealth />);
 
-    expect(screen.getByText("Status unavailable — unable to determine signing pipeline health")).toBeInTheDocument();
+    expect(screen.getByText("Overall health: Unavailable")).toBeInTheDocument();
     expect(screen.getByText("Status unavailable")).toBeInTheDocument();
   });
 
@@ -337,7 +339,7 @@ describe("SystemHealth", () => {
 
     render(<SystemHealth />);
 
-    expect(screen.getByText("Status unavailable: Fulcio, Rekor, TUF, CT log, Trillian, TSA.")).toBeInTheDocument();
+    expect(screen.getByText("Fulcio, Rekor, TUF, CT log, Trillian, TSA status unavailable.")).toBeInTheDocument();
     expect(
       screen.getByText("Operator readiness status is unavailable: Permission denied reading the Securesign resource"),
     ).toBeInTheDocument();
