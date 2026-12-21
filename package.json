@@ -46,7 +46,7 @@
   "peerDependencies": {
     "react": "^18 || ^19.0.0",
     "react-dom": "^18 || ^19.0.0",
-    "typescript": "~6.0.3 || ~7.0.0"
+    "typescript": "~6.0.3 || ~7.0.0 || ~7.1.0"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
